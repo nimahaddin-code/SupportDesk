@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: supportdesk-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: supportdesk
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: supportdesk
+    volumes:
+      - supportdesk_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  supportdesk_postgres_data:

@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CUSTOMER
+  RESOLVED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum AgentRole {
+  ADMIN
+  SUPPORT_AGENT
+  QA
+}
+
+model Agent {
+  id        String      @id @default(cuid())
+  name      String
+  email     String      @unique
+  role      AgentRole   @default(SUPPORT_AGENT)
+  avatarUrl String?
+  tickets   Ticket[]    @relation("AssignedTickets")
+  notes     TicketNote[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  company   String?
+  plan      String   @default("Starter")
+  tickets   Ticket[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+  id          String         @id @default(cuid())
+  subject     String
+  description String
+  status      TicketStatus   @default(OPEN)
+  priority    TicketPriority @default(MEDIUM)
+  category    String
+  dueAt       DateTime?
+  customerId  String
+  assigneeId  String?
+  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  assignee    Agent?         @relation("AssignedTickets", fields: [assigneeId], references: [id], onDelete: SetNull)
+  notes       TicketNote[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model TicketNote {
+  id        String   @id @default(cuid())
+  body      String
+  isInternal Boolean @default(true)
+  ticketId  String
+  agentId   String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
